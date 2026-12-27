@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add the `@Withers` annotation processor that generates `with` methods, `copy` and a staged builder for Java records.
 - Initial project structure from the factory utility template.

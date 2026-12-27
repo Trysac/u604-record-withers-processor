@@ -1,2 +1,2 @@
-/** Annotation processor that adds with methods, a copy method and a staged builder to Java records at compile time without reflection */
+/** Generates withers, a copy method and a staged builder for Java records at compile time. */
 package io.github.trysac.record_withers_processor;

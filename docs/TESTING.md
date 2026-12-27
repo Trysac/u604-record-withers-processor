@@ -3,32 +3,19 @@
 ## Running
 
 ```sh
-mvn test                  # JUnit 5 and jqwik tests, with a JaCoCo report in target/site/jacoco/
-java scripts/Check.java   # every gate, as CI and the factory run it
+mvn test
 ```
 
-## Policy
+## Test classes
 
-- Line coverage of the library (measured by JaCoCo) must stay at or above 80 %; the gate fails
-  below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`assertThrows`) and their messages.
-- Property tests (jqwik `@Property`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+All tests live in `src/test/java/io/github/trysac/record_withers_processor/`.
 
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test class or method
-  with `@Tag("conformance")`; Surefire excludes the tag unless `scripts/Check.java` runs with
-  `FABRICA_CI=1`, while the lint gate always compiles it. The CI `conformance` job sets
-  `FABRICA_CI=1` and runs the full suite. Tools are installed by the optional
-  `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tests skip cleanly (`Assumptions.assumeTrue`) when their tool is missing.
+- `InMemoryCompiler.java`: test helper, not a test. It compiles sources in memory with `WithersProcessor` and the options `-Xlint:all,-auxiliaryclass,-processing -Werror`, collects the generated sources and diagnostics, and loads the compiled classes through a class loader.
+- `ServiceRegistrationTest.java`: checks that `ServiceLoader` finds `WithersProcessor` through `META-INF/services`.
+- `SourceGeneratorTest.java`: unit tests of the pure source generation without a compiler. It covers the `with` methods, the default package, the staged builder, nullable components in the final stage, generic bounds, the equality test for each component kind, deterministic output, capitalisation of the first code point, and the copy of the component lists in `RecordModel`.
+- `WithersProcessorTest.java`: end-to-end tests that compile and run sample records. It covers equal-record results, the original record staying unchanged, `copy` keeping unset components, the staged builder, a compile error for a skipped required stage, nullable components, generic records, array components, primitive components keeping the same instance, the compact constructor running, nested and empty records, public visibility of generated types, identical output across compilations, `-Xlint:all -Werror`, the error messages for classes and private records, the name clash error, and the declared annotation and source version.
+- `WithersPropertiesTest.java`: a jqwik property that generates records with up to five components of mixed types, some nullable, and checks that the generated `with`, `copy` and builder behave as on the plain record.
 
 ## Layout
 
-Tests live in `src/test/java/` in the library's package, one `*Test.java` class per area.
-Fixtures and golden files go in `src/test/resources/fixtures/`.
+Tests use only the in-memory compiler and do not read files from the repository. There are no fixture or golden files.
